@@ -1,117 +1,130 @@
 {
-  "revision": 0,
-  "definition": {
-    "schemaVersion": 1,
-    "inputs": {
-      "text": {
-        "type": "string",
-        "required": true
-      },
-      "review": {
-        "type": "boolean",
-        "default": false
+  "schemaVersion": 1,
+  "inputs": {
+    "text": {
+      "type": "string",
+      "required": true
+    },
+    "review": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start"
+    },
+    {
+      "id": "route",
+      "kind": "condition",
+      "selection": "single",
+      "branches": [
+        {
+          "id": "manual",
+          "logic": "AND",
+          "tests": [
+            {
+              "left": {
+                "source": "task",
+                "field": "review"
+              },
+              "op": "eq",
+              "right": {
+                "source": "literal",
+                "value": true
+              }
+            }
+          ]
+        }
+      ],
+      "default": "automatic"
+    },
+    {
+      "id": "fast",
+      "kind": "business",
+      "nodeTypeId": "echo",
+      "manual": false,
+      "input": {
+        "text": {
+          "source": "task",
+          "field": "text"
+        }
       }
     },
-    "nodes": [
-      {
-        "id": "start",
-        "kind": "start"
-      },
-      {
-        "id": "route",
-        "kind": "condition",
-        "selection": "single",
-        "branches": [
-          {
-            "id": "manual",
-            "logic": "AND",
-            "tests": [
-              {
-                "left": {
-                  "source": "task",
-                  "field": "review"
-                },
-                "op": "eq",
-                "right": {
-                  "source": "literal",
-                  "value": true
-                }
-              }
-            ]
-          }
-        ],
-        "default": "automatic"
-      },
-      {
-        "id": "fast",
-        "kind": "business",
-        "nodeTypeId": "echo",
-        "manual": false,
-        "input": {
-          "text": {
-            "source": "task",
-            "field": "text"
-          }
+    {
+      "id": "echo",
+      "kind": "business",
+      "nodeTypeId": "echo",
+      "manual": true,
+      "input": {
+        "text": {
+          "source": "task",
+          "field": "text"
         }
-      },
-      {
-        "id": "echo",
-        "kind": "business",
-        "nodeTypeId": "echo",
-        "manual": true,
-        "input": {
-          "text": {
-            "source": "task",
-            "field": "text"
+      }
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "join": "any",
+      "candidates": {
+        "echo": {
+          "language": {
+            "source": "output",
+            "node": "echo",
+            "field": "language"
           }
-        }
-      },
-      {
-        "id": "end",
-        "kind": "end",
-        "join": "any",
-        "candidates": {
-          "echo": {
-            "language": {
-              "source": "output",
-              "node": "echo",
-              "field": "language"
-            }
-          },
-          "fast": {
-            "language": {
-              "source": "output",
-              "node": "fast",
-              "field": "language"
-            }
+        },
+        "fast": {
+          "language": {
+            "source": "output",
+            "node": "fast",
+            "field": "language"
           }
         }
       }
-    ],
-    "edges": [
-      {
-        "from": "start",
-        "to": "route"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "echo",
+      "branch": "manual"
+    },
+    {
+      "from": "route",
+      "to": "fast",
+      "branch": "automatic"
+    },
+    {
+      "from": "echo",
+      "to": "end"
+    },
+    {
+      "from": "fast",
+      "to": "end"
+    }
+  ],
+  "types": {
+    "echo": {
+      "id": "echo",
+      "inputs": {
+        "text": {
+          "type": "string",
+          "required": true
+        }
       },
-      {
-        "from": "route",
-        "to": "echo",
-        "branch": "manual"
-      },
-      {
-        "from": "route",
-        "to": "fast",
-        "branch": "automatic"
-      },
-      {
-        "from": "echo",
-        "to": "end"
-      },
-      {
-        "from": "fast",
-        "to": "end"
+      "outputs": {
+        "language": {
+          "type": "string",
+          "required": true
+        }
       }
-    ]
-  },
-  "layout": {}
+    }
+  }
 }

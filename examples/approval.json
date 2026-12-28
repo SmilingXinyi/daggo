@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "text": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "start"
+    },
+    {
+      "id": "echo",
+      "kind": "business",
+      "nodeTypeId": "echo",
+      "manual": true,
+      "input": {
+        "text": {
+          "source": "task",
+          "field": "text"
+        }
+      }
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "input": {
+        "language": {
+          "source": "output",
+          "node": "echo",
+          "field": "language"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "echo"
+    },
+    {
+      "from": "echo",
+      "to": "end"
+    }
+  ],
+  "types": {
+    "echo": {
+      "id": "echo",
+      "inputs": {
+        "text": {
+          "type": "string",
+          "required": true
+        }
+      },
+      "outputs": {
+        "language": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  }
+}

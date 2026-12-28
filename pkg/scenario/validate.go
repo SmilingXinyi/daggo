@@ -47,7 +47,7 @@ func (version Version) Validate() error {
 			end = node.ID
 		case "business":
 			ability, ok := version.Types[node.NodeTypeID]
-			if !ok || ability.Disabled || ability.Validate() != nil || ability.ID != node.NodeTypeID {
+			if !ok || ability.Validate() != nil || ability.ID != node.NodeTypeID {
 				return fmt.Errorf("%s.nodeTypeId: unavailable", node.ID)
 			}
 			if node.Retry.Max < 0 || node.Retry.Max > 100 || node.Retry.IntervalMS < 0 || node.Retry.IntervalMS > 86400000 {

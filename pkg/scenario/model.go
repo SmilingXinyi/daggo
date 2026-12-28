@@ -1,3 +1,4 @@
+// Package scenario defines the JSON graph and its input and output contracts.
 package scenario
 
 import (
@@ -13,14 +14,11 @@ type Field struct {
 	Default  any    `json:"default,omitempty"`
 }
 
+// NodeType identifies a capability by its data contract.
 type NodeType struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Worker   string `json:"worker"`
-	Inputs   Fields `json:"inputs"`
-	Outputs  Fields `json:"outputs"`
-	Disabled bool   `json:"disabled"`
-	Revision int    `json:"revision"`
+	ID      string `json:"id"`
+	Inputs  Fields `json:"inputs"`
+	Outputs Fields `json:"outputs"`
 }
 
 type Definition struct {
@@ -82,7 +80,6 @@ type Comparison struct {
 }
 
 var identifier = regexp.MustCompile("^[a-zA-Z0-9_-]{1,64}$")
-var worker = regexp.MustCompile("^[a-zA-Z0-9_]{1,32}$")
 
 func TypeOf(value any) string {
 	switch value.(type) {
@@ -115,8 +112,8 @@ func (fields Fields) Validate() error {
 }
 
 func (ability NodeType) Validate() error {
-	if !identifier.MatchString(ability.ID) || ability.Name == "" || !worker.MatchString(ability.Worker) || len(ability.Inputs) > 100 {
-		return fmt.Errorf("invalid node type or worker")
+	if !identifier.MatchString(ability.ID) {
+		return fmt.Errorf("invalid node type")
 	}
 	if err := ability.Inputs.Validate(); err != nil {
 		return err

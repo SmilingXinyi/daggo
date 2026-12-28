@@ -8,27 +8,27 @@ import (
 	"github.com/SmilingXinyi/daggo/pkg/scenario"
 )
 
-func (task *Task) resolve(reference scenario.Reference) (any, bool) {
+func (state *Snapshot) resolve(reference scenario.Reference) (any, bool) {
 	switch reference.Source {
 	case "literal":
 		return reference.Value, true
 	case "task":
-		value, ok := task.Input[reference.Field]
+		value, ok := state.Input[reference.Field]
 		return value, ok
 	case "output":
-		value, ok := task.Nodes[reference.Node].Output[reference.Field]
+		value, ok := state.Nodes[reference.Node].Output[reference.Field]
 		return value, ok
 	}
 	return nil, false
 }
 
-func (task *Task) mapInput(spec scenario.Node, winner string, version scenario.Version) (scenario.Values, error) {
+func (state *Snapshot) mapInput(spec scenario.Node, winner string, version scenario.Version) (scenario.Values, error) {
 	mapping := scenario.Mapping{}
 	maps.Copy(mapping, spec.Input)
 	maps.Copy(mapping, spec.Candidates[winner])
 	values := scenario.Values{}
 	for name, reference := range mapping {
-		value, ok := task.resolve(reference)
+		value, ok := state.resolve(reference)
 		if ok {
 			values[name] = value
 		} else if spec.Kind == "end" {
@@ -41,13 +41,13 @@ func (task *Task) mapInput(spec scenario.Node, winner string, version scenario.V
 	return values, nil
 }
 
-func (task *Task) selectBranches(spec scenario.Node) (map[string]bool, error) {
+func (state *Snapshot) selectBranches(spec scenario.Node) (map[string]bool, error) {
 	selected := map[string]bool{}
 	for _, branch := range spec.Branches {
 		match := branch.Logic == "AND"
 		for _, test := range branch.Tests {
-			left, foundLeft := task.resolve(test.Left)
-			right, foundRight := task.resolve(test.Right)
+			left, foundLeft := state.resolve(test.Left)
+			right, foundRight := state.resolve(test.Right)
 			if !foundLeft || !foundRight {
 				return nil, fmt.Errorf("%s: missing comparison value", branch.ID)
 			}
